@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_front/utils/global.colors.dart';
+import 'package:flutter_front/features/map/views/map.view.dart';
+import 'package:flutter_front/features/home/views/home.view.dart';
+import 'package:get/get.dart';
 
 class ProfessorDetailView extends StatelessWidget {
   final String professorName;
@@ -74,10 +77,7 @@ class ProfessorDetailView extends StatelessWidget {
                   Text(
                     subject,
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 16,
-                      color: Colors.grey[700],
-                    ),
+                    style: TextStyle(fontSize: 16, color: Colors.grey[700]),
                   ),
                 ],
               ),
@@ -91,10 +91,7 @@ class ProfessorDetailView extends StatelessWidget {
                   // Ubicación
                   const Text(
                     'Ubicación',
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 16),
                   _buildInfoRow(Icons.business, 'Edificio', building),
@@ -121,49 +118,51 @@ class ProfessorDetailView extends StatelessWidget {
                   const SizedBox(height: 16),
 
                   // Lista de horarios
-                  ...horarios.map((horario) => Container(
-                        margin: const EdgeInsets.only(bottom: 12),
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: Colors.grey[100],
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 4,
-                              height: 40,
-                              decoration: BoxDecoration(
-                                color: GlobalColors.mainColor,
-                                borderRadius: BorderRadius.circular(2),
-                              ),
+                  ...horarios.map(
+                    (horario) => Container(
+                      margin: const EdgeInsets.only(bottom: 12),
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Colors.grey[100],
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 4,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              color: GlobalColors.mainColor,
+                              borderRadius: BorderRadius.circular(2),
                             ),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    horario['dia']!,
-                                    style: const TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                    ),
+                          ),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  horario['dia']!,
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
                                   ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    horario['hora']!,
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      color: Colors.grey[700],
-                                    ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  horario['hora']!,
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: Colors.grey[700],
                                   ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
-                      )),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
 
                   const SizedBox(height: 30),
 
@@ -201,8 +200,10 @@ class ProfessorDetailView extends StatelessWidget {
                     height: 50,
                     child: OutlinedButton.icon(
                       onPressed: () {
-                        // TODO: Ver ubicación en mapa
-                        Navigator.popUntil(context, (route) => route.isFirst);
+                        Get.offAll(
+                          () => const HomeView(),
+                          arguments: {"destination": building},
+                        );
                       },
                       icon: Icon(Icons.map, color: GlobalColors.mainColor),
                       label: Text(
@@ -240,17 +241,11 @@ class ProfessorDetailView extends StatelessWidget {
           children: [
             Text(
               label,
-              style: TextStyle(
-                fontSize: 12,
-                color: Colors.grey[600],
-              ),
+              style: TextStyle(fontSize: 12, color: Colors.grey[600]),
             ),
             Text(
               value,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-              ),
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
             ),
           ],
         ),

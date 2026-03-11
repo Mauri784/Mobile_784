@@ -4,22 +4,49 @@ import 'package:flutter_front/widgets/app_drawer.dart';
 import 'package:flutter_front/features/map/views/map.view.dart';
 import 'package:flutter_front/features/events/views/calendar.view.dart';
 import 'package:flutter_front/features/profile/views/profile.view.dart';
+import 'package:get/get.dart';
+
+// Key global (fuera de la clase para evitar problemas de referencia)
 
 class HomeView extends StatefulWidget {
-  const HomeView({Key? key}) : super(key: key);
+  const HomeView({super.key});
 
   @override
-  State<HomeView> createState() => _HomeViewState();
+  State<HomeView> createState() => HomeViewState();
 }
 
-class _HomeViewState extends State<HomeView> {
+class HomeViewState extends State<HomeView> {
+  String? initialDestination;
   int _selectedIndex = 0;
+  late List<Widget> _pages;
 
-  final List<Widget> _pages = [
-    const MapView(),
+@override
+void initState() {
+  super.initState();
+
+  final args = Get.arguments;
+  initialDestination = args?["destination"];
+
+  _pages = [
+    MapView(initialDestinationId: initialDestination),
     const CalendarView(),
     const ProfileView(),
   ];
+}
+
+  void changeToMapWithDestination(String? destinationId) {
+    print("changeToMapWithDestination llamado | destino: $destinationId");
+    if (!mounted) {
+      print("HomeView no mounted al intentar cambiar destino");
+      return;
+    }
+
+    setState(() {
+      _selectedIndex = 0;
+      _pages[0] = MapView(initialDestinationId: destinationId);
+      print("Mapa recreado con initialDestinationId = $destinationId");
+    });
+  }
 
   void _onItemTapped(int index) {
     setState(() {
@@ -34,31 +61,19 @@ class _HomeViewState extends State<HomeView> {
         backgroundColor: Colors.white,
         elevation: 1,
         automaticallyImplyLeading: false,
-        // ✅ Notificaciones a la IZQUIERDA
         leading: IconButton(
-          icon: Icon(
-            Icons.notifications_outlined,
-            color: GlobalColors.textColor,
-          ),
-          onPressed: () {
-            print('TODO: Notificaciones');
-          },
+          icon: Icon(Icons.notifications_outlined, color: GlobalColors.textColor),
+          onPressed: () => print('TODO: Notificaciones'),
         ),
         title: Text(
           'MAPPOSTING',
-          style: TextStyle(
-            color: GlobalColors.mainColor,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(color: GlobalColors.mainColor, fontWeight: FontWeight.bold),
         ),
-        // ✅ Menú hamburguesa a la DERECHA
         actions: [
           Builder(
             builder: (context) => IconButton(
               icon: Icon(Icons.menu, color: GlobalColors.textColor),
-              onPressed: () {
-                Scaffold.of(context).openEndDrawer();
-              },
+              onPressed: () => Scaffold.of(context).openEndDrawer(),
             ),
           ),
         ],
@@ -72,10 +87,7 @@ class _HomeViewState extends State<HomeView> {
         unselectedItemColor: Colors.grey,
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.search), label: 'Buscar'),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.calendar_today),
-            label: 'Eventos',
-          ),
+          BottomNavigationBarItem(icon: Icon(Icons.calendar_today), label: 'Eventos'),
           BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Perfil'),
         ],
       ),

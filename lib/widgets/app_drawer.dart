@@ -4,7 +4,7 @@ import 'package:flutter_front/utils/global.colors.dart';
 import 'package:flutter_front/features/professors/views/search.professor.view.dart';
 import 'package:flutter_front/features/auth/controllers/auth_controller.dart';
 import 'package:flutter_front/features/auth/views/login.view.dart';
-import 'package:flutter_front/features/events/views/qr_scanner.view.dart'; // ✅ NUEVO
+import 'package:flutter_front/features/events/views/qr_scanner.view.dart'; 
 
 class AppDrawer extends StatelessWidget {
   const AppDrawer({Key? key}) : super(key: key);

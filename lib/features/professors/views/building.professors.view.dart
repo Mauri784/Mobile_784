@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter_front/utils/global.colors.dart';
 import 'package:flutter_front/features/professors/views/professor.detail.view.dart';
 
 class BuildingProfessorsView extends StatefulWidget {
   final String buildingName;
+  final int buildingId;
 
-  const BuildingProfessorsView({Key? key, required this.buildingName})
-    : super(key: key);
+  const BuildingProfessorsView({
+    super.key,
+    required this.buildingName,
+    required this.buildingId,
+  });
 
   @override
   State<BuildingProfessorsView> createState() => _BuildingProfessorsViewState();
@@ -14,54 +19,58 @@ class BuildingProfessorsView extends StatefulWidget {
 
 class _BuildingProfessorsViewState extends State<BuildingProfessorsView> {
   final TextEditingController _searchController = TextEditingController();
-  List<Map<String, String>> _filteredProfessors = [];
+  List<dynamic> _professors = [];
+  List<dynamic> _filteredProfessors = [];
+  bool _isLoading = true;
 
-  // TODO: Traer del backend según edificio
-  final List<Map<String, String>> _professors = [
-    {
-      'nombre': 'Dr. Juan Pérez García',
-      'materia': 'Matemáticas Avanzadas',
-      'cubiculo': '101-A',
-    },
-    {
-      'nombre': 'Ing. María Rodríguez López',
-      'materia': 'Programación Web',
-      'cubiculo': '102-B',
-    },
-    {
-      'nombre': 'Lic. Carlos Hernández',
-      'materia': 'Administración de Proyectos',
-      'cubiculo': '103-C',
-    },
-    {
-      'nombre': 'Dra. Ana Martínez Silva',
-      'materia': 'Física Cuántica',
-      'cubiculo': '104-A',
-    },
-    {
-      'nombre': 'Mtro. Luis González',
-      'materia': 'Base de Datos',
-      'cubiculo': '105-B',
-    },
-  ];
+  final Dio dio = Dio();
 
   @override
   void initState() {
     super.initState();
-    _filteredProfessors = _professors;
+    fetchProfessors();
     _searchController.addListener(_filterProfessors);
   }
 
+  Future<void> fetchProfessors() async {
+    setState(() => _isLoading = true);
+
+    try {
+      final response = await dio.get(
+        "http://localhost:8000/profesoresf/edificio/${widget.buildingId}",
+      );
+
+      if (response.statusCode == 200) {
+        setState(() {
+          _professors = List<Map<String, dynamic>>.from(response.data ?? []);
+          _filteredProfessors = _professors;
+          _isLoading = false;
+        });
+      } else {
+        _showError("Error en la respuesta del servidor (${response.statusCode})");
+      }
+    } catch (e) {
+      _showError("No se pudieron cargar los profesores");
+      print("Error cargando profesores: $e");
+    }
+  }
+
+  void _showError(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), backgroundColor: Colors.red),
+    );
+  }
+
   void _filterProfessors() {
-    final query = _searchController.text.toLowerCase();
+    final query = _searchController.text.toLowerCase().trim();
+
     setState(() {
-      _filteredProfessors = _professors
-          .where(
-            (prof) =>
-                prof['nombre']!.toLowerCase().contains(query) ||
-                prof['materia']!.toLowerCase().contains(query),
-          )
-          .toList();
+      _filteredProfessors = _professors.where((prof) {
+        final nombre = prof["nombre_profe"]?.toString().toLowerCase() ?? '';
+        final planta = prof["planta_profe"]?.toString().toLowerCase() ?? '';
+        return nombre.contains(query) || planta.contains(query);
+      }).toList();
     });
   }
 
@@ -91,31 +100,21 @@ class _BuildingProfessorsViewState extends State<BuildingProfessorsView> {
       ),
       body: Column(
         children: [
-          // Buscador
           Padding(
             padding: const EdgeInsets.all(16),
             child: TextField(
               controller: _searchController,
               decoration: InputDecoration(
-                hintText: 'Buscar profesor o materia...',
+                hintText: 'Buscar profesor...',
                 prefixIcon: Icon(Icons.search, color: GlobalColors.mainColor),
-                suffixIcon: _searchController.text.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(Icons.clear),
-                        onPressed: () {
-                          _searchController.clear();
-                        },
-                      )
-                    : null,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
                 ),
-                contentPadding: const EdgeInsets.all(15),
+                filled: true,
+                fillColor: Colors.grey[100],
               ),
             ),
           ),
-
-          // Título
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Row(
@@ -127,117 +126,68 @@ class _BuildingProfessorsViewState extends State<BuildingProfessorsView> {
                 const Spacer(),
                 Text(
                   '${_filteredProfessors.length} profesores',
-                  style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+                  style: TextStyle(fontSize: 14, color: Colors.grey[700]),
                 ),
               ],
             ),
           ),
-
-          const SizedBox(height: 16),
-
-          // Lista de profesores
+          const SizedBox(height: 8),
           Expanded(
-            child: _filteredProfessors.isEmpty
-                ? Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.person_search,
-                          size: 60,
-                          color: Colors.grey[400],
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
+            child: _isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : _filteredProfessors.isEmpty
+                    ? const Center(
+                        child: Text(
                           'No se encontraron profesores',
-                          style: TextStyle(
-                            fontSize: 16,
-                            color: Colors.grey[600],
-                          ),
+                          style: TextStyle(fontSize: 16, color: Colors.grey),
                         ),
-                      ],
-                    ),
-                  )
-                : ListView.separated(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    itemCount: _filteredProfessors.length,
-                    separatorBuilder: (context, index) => const Divider(),
-                    itemBuilder: (context, index) {
-                      final professor = _filteredProfessors[index];
-                      return ListTile(
-                        contentPadding: const EdgeInsets.symmetric(
-                          vertical: 12,
-                        ),
-                        leading: CircleAvatar(
-                          radius: 28,
-                          backgroundColor: GlobalColors.mainColor.withOpacity(
-                            0.2,
-                          ),
-                          child: Icon(
-                            Icons.person,
-                            color: GlobalColors.mainColor,
-                            size: 30,
-                          ),
-                        ),
-                        title: Text(
-                          professor['nombre']!,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        subtitle: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const SizedBox(height: 4),
-                            Text(
-                              professor['materia']!,
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: Colors.grey[700],
+                      )
+                    : ListView.builder(
+                        itemCount: _filteredProfessors.length,
+                        itemBuilder: (context, index) {
+                          final professor = _filteredProfessors[index];
+
+                          return ListTile(
+                            leading: CircleAvatar(
+                              backgroundColor:
+                                  GlobalColors.mainColor.withOpacity(0.2),
+                              child: Icon(
+                                Icons.person,
+                                color: GlobalColors.mainColor,
                               ),
                             ),
-                            const SizedBox(height: 2),
-                            Row(
-                              children: [
-                                Icon(
-                                  Icons.door_front_door,
-                                  size: 14,
-                                  color: Colors.grey[600],
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  'Cubículo ${professor['cubiculo']}',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: Colors.grey[600],
+                            title: Text(
+                              professor["nombre_profe"] ?? 'Sin nombre',
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.bold),
+                            ),
+                            subtitle: Text(
+                              "Planta ${professor["planta_profe"] ?? 'N/A'}",
+                            ),
+                            trailing: Icon(
+                              Icons.arrow_forward_ios,
+                              size: 16,
+                              color: GlobalColors.mainColor,
+                            ),
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => ProfessorDetailView(
+                                    professorName:
+                                        professor["nombre_profe"] ?? 'Sin nombre',
+                                    subject: "Materia no especificada",
+                                    office:
+                                        professor["planta_profe"]?.toString() ??
+                                            'N/A',
+                                    building: widget.buildingName,
                                   ),
                                 ),
-                              ],
-                            ),
-                          ],
-                        ),
-                        trailing: Icon(
-                          Icons.arrow_forward_ios,
-                          size: 16,
-                          color: GlobalColors.mainColor,
-                        ),
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => ProfessorDetailView(
-                                professorName: professor['nombre']!,
-                                subject: professor['materia']!,
-                                office: professor['cubiculo']!,
-                                building: widget.buildingName,
-                              ),
-                            ),
+                              );
+                            },
                           );
                         },
-                      );
-                    },
-                  ),
+                      ),
           ),
         ],
       ),
