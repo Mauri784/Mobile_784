@@ -5,10 +5,7 @@ import 'package:geolocator/geolocator.dart';
 
 class MapView extends StatefulWidget {
   final String? initialDestinationId;
-  const MapView({
-    super.key,
-    this.initialDestinationId,
-  });
+  const MapView({super.key, this.initialDestinationId});
 
   @override
   State<MapView> createState() => _MapViewState();
@@ -71,6 +68,7 @@ class _MapViewState extends State<MapView> {
     }
     return null;
   }
+
   final Map<String, LatLng> nodeCoordinates = {
     "A": const LatLng(20.653198, -100.404034),
     "B": const LatLng(20.6536129, -100.4041278),
@@ -166,8 +164,8 @@ class _MapViewState extends State<MapView> {
     "AUD3": const LatLng(20.6555348, -100.4057305),
     "AUD4": const LatLng(20.6557393, -100.4058042),
     "AUD5": const LatLng(20.6557996, -100.4055776),
-    "AUDITORIO": const LatLng(20.6557933, -100.4059558),
-    "AUDITORIO2": const LatLng(20.6558133, -100.4058304),
+    "Auditorio": const LatLng(20.6557933, -100.4059558),
+    "Auditorio2": const LatLng(20.6558133, -100.4058304),
     "NA1": const LatLng(20.6555147, -100.4053724),
     "NA2": const LatLng(20.6556452, -100.4052544),
     "NANO1": const LatLng(20.6556791, -100.4050586),
@@ -345,12 +343,12 @@ class _MapViewState extends State<MapView> {
     "BB3": ["BB2", "BB4"],
     "BB4": ["BB3"],
     "AUD1": ["AUD2", "BH2"],
-    "AUD2": ["AUD1", "AUD3", "AUDITORIO"],
-    "AUDITORIO": ["AUD2"],
+    "AUD2": ["AUD1", "AUD3", "Auditorio"],
+    "Auditorio": ["AUD2"],
     "AUD3": ["AUD2", "AUD4", "NA1"],
-    "AUD4": ["AUD3", "AUDITORIO2"],
+    "AUD4": ["AUD3", "Auditorio2"],
     "AUD5": ["AUD4", "NA4"],
-    "AUDITORIO2": ["AUD4"],
+    "Auditorio2": ["AUD4"],
     "NA1": ["NA2", "BH5", "AUD3"],
     "NA2": ["NA1", "NANO1", "NA3"],
     "NANO1": ["NA2"],
@@ -385,7 +383,7 @@ class _MapViewState extends State<MapView> {
     "INTEL8": ["INTEL7", "INTEL9"],
     "INTEL9": ["INTEL8", "INTEL10", "CISCOA"],
     "INTEL10": ["INTEL9", "INTEL11"],
-    "INTEL11": ["INTEL10", "INTEL12","INTEL23"],
+    "INTEL11": ["INTEL10", "INTEL12", "INTEL23"],
     "INTEL12": ["INTEL11", "INTEL13"],
     "INTEL13": ["INTEL12", "INTEL14"],
     "INTEL14": ["INTEL13", "INTEL15"],
@@ -393,11 +391,11 @@ class _MapViewState extends State<MapView> {
     "INTEL16": ["INTEL15", "INTEL17"],
     "INTEL17": ["INTEL16", "INTEL18"],
     "INTEL18": ["INTEL17", "Edificio INTEL", "INTEL19"],
-    "INTEL19":["INTEL18", "CISCO28", "INTEL20"],
-    "INTEL20":["INTEL19","INTEL21"],
-    "INTEL21":["INTEL20","INTEL22"],
-    "INTEL22":["INTEL21","INTEL23"],
-    "INTEL23":["INTEL22","INTEL11"],
+    "INTEL19": ["INTEL18", "CISCO28", "INTEL20"],
+    "INTEL20": ["INTEL19", "INTEL21"],
+    "INTEL21": ["INTEL20", "INTEL22"],
+    "INTEL22": ["INTEL21", "INTEL23"],
+    "INTEL23": ["INTEL22", "INTEL11"],
     "Edificio INTEL": ["INTEL18"],
     "CISCO1": ["INTEL5", "CISCO2"],
     "CISCO2": ["CISCO1", "CISCO3"],
@@ -413,32 +411,32 @@ class _MapViewState extends State<MapView> {
     "CISCO11": ["CISCO10", "CISCO12"],
     "CISCO12": ["CISCO11", "CISCO13"],
     "CISCO13": ["CISCO12", "CISCO14"],
-    "CISCO14": ["CISCO13", "CISCO15","CISCO14-1"],
-    "CISCO14-1":["CISCO14", "CISCO14-2"],
-    "CISCO14-2":["CISCO14-1", "CISCO14-2"],
-    "CISCO14-3":["CISCO14-2", "CISCO14-3"],
-    "CISCO14-4":["CISCO14-3", "CISCO14-4"],
-    "CISCO14-5":["CISCO14-4","CISCO19"],
+    "CISCO14": ["CISCO13", "CISCO15", "CISCO14-1"],
+    "CISCO14-1": ["CISCO14", "CISCO14-2"],
+    "CISCO14-2": ["CISCO14-1", "CISCO14-2"],
+    "CISCO14-3": ["CISCO14-2", "CISCO14-3"],
+    "CISCO14-4": ["CISCO14-3", "CISCO14-4"],
+    "CISCO14-5": ["CISCO14-4", "CISCO19"],
     "CISCO15": ["CISCO14", "CISCO16"],
     "CISCO16": ["CISCO15", "CISCO17"],
     "CISCO17": ["CISCO16", "CISCO18"],
     "CISCO18": ["CISCO17", "Edificio CISCO", "CISCO19"],
-    "CISCO19":["CISCO20","CISCO18","CISCO14-5"],
-    "CISCO20":["CISCO19","CISCO21"],
-    "CISCO21":["CISCO20","CISCO22"],
-    "CISCO22":["CISCO21","CISCO23"],
-    "CISCO23":["CISCO22","CISCO24"],
-    "CISCO24":["CISCO23","CISCO25"],
-    "CISCO25":["CISCO24","CISCO26"],
-    "CISCO26":["CISCO25","CISCO27"],
-    "CISCO27":["CISCO26","INTEL19"],
+    "CISCO19": ["CISCO20", "CISCO18", "CISCO14-5"],
+    "CISCO20": ["CISCO19", "CISCO21"],
+    "CISCO21": ["CISCO20", "CISCO22"],
+    "CISCO22": ["CISCO21", "CISCO23"],
+    "CISCO23": ["CISCO22", "CISCO24"],
+    "CISCO24": ["CISCO23", "CISCO25"],
+    "CISCO25": ["CISCO24", "CISCO26"],
+    "CISCO26": ["CISCO25", "CISCO27"],
+    "CISCO27": ["CISCO26", "INTEL19"],
     "Edificio CISCO": ["CISCO18"],
   };
 
   final List<String> buildingNodes = [
     "Edificio Rectoria",
     "Edificio Vinculaciones",
-    "AUDITORIO",
+    "Auditorio",
     "Laboratorio E",
     "Laboratorio D",
     "Edificio C",
@@ -565,8 +563,9 @@ class _MapViewState extends State<MapView> {
     }
 
     double mainDist = _calculatePathDistance(mainPath);
-    List<LatLng> mainPoints =
-        mainPath.map((id) => campusGraph[id]!.position).toList();
+    List<LatLng> mainPoints = mainPath
+        .map((id) => campusGraph[id]!.position)
+        .toList();
 
     // Intentamos alternativas
     List<List<String>> alternatives = [];
@@ -588,7 +587,7 @@ class _MapViewState extends State<MapView> {
       List<String> alt = _dijkstraAvoidingNode("US", destinationId, avoid);
       if (alt.isNotEmpty &&
           _pathsAreDifferent(alt, mainPath) &&
-          !alternatives.any((p) => ! _pathsAreDifferent(p, alt))) {
+          !alternatives.any((p) => !_pathsAreDifferent(p, alt))) {
         alternatives.add(alt);
         altDistances.add(_calculatePathDistance(alt));
       }
@@ -600,7 +599,7 @@ class _MapViewState extends State<MapView> {
       List<String> alt = _dijkstraAvoidingNode("US", destinationId, avoid);
       if (alt.isNotEmpty &&
           _pathsAreDifferent(alt, mainPath) &&
-          !alternatives.any((p) => ! _pathsAreDifferent(p, alt))) {
+          !alternatives.any((p) => !_pathsAreDifferent(p, alt))) {
         alternatives.add(alt);
         altDistances.add(_calculatePathDistance(alt));
       }
@@ -609,11 +608,9 @@ class _MapViewState extends State<MapView> {
     // Combinamos y ordenamos por distancia
     List<Map<String, dynamic>> all = [
       {"path": mainPath, "dist": mainDist, "main": true},
-      ...alternatives.asMap().entries.map((e) => {
-            "path": e.value,
-            "dist": altDistances[e.key],
-            "main": false,
-          }),
+      ...alternatives.asMap().entries.map(
+        (e) => {"path": e.value, "dist": altDistances[e.key], "main": false},
+      ),
     ]..sort((a, b) => a["dist"].compareTo(b["dist"]));
 
     all = all.take(4).toList(); // máximo 4 rutas
@@ -625,8 +622,9 @@ class _MapViewState extends State<MapView> {
           .map<LatLng>((id) => campusGraph[id]!.position)
           .toList();
 
-      _routeDistancesMeters =
-          all.map<double>((r) => r["dist"] as double).toList();
+      _routeDistancesMeters = all
+          .map<double>((r) => r["dist"] as double)
+          .toList();
 
       _alternativePathIds = all
           .skip(1)
@@ -634,8 +632,10 @@ class _MapViewState extends State<MapView> {
           .toList();
 
       _alternativeRoutePoints = _alternativePathIds
-          .map((path) =>
-              path.map<LatLng>((id) => campusGraph[id]!.position).toList())
+          .map(
+            (path) =>
+                path.map<LatLng>((id) => campusGraph[id]!.position).toList(),
+          )
           .toList();
     });
 
@@ -704,7 +704,8 @@ class _MapViewState extends State<MapView> {
         .map((m) => (m / 1000 / speedKmH) * 60)
         .toList();
 
-    String msg = "Ruta más rápida: ${timesMin[0].toStringAsFixed(1)} min "
+    String msg =
+        "Ruta más rápida: ${timesMin[0].toStringAsFixed(1)} min "
         "(${_routeDistancesMeters[0].toStringAsFixed(0)} m)";
 
     if (timesMin.length > 1) {
@@ -712,10 +713,7 @@ class _MapViewState extends State<MapView> {
     }
 
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        duration: const Duration(seconds: 6),
-        content: Text(msg),
-      ),
+      SnackBar(duration: const Duration(seconds: 6), content: Text(msg)),
     );
   }
 
@@ -753,7 +751,8 @@ class _MapViewState extends State<MapView> {
       for (var neigh in campusGraph[current]!.neighbors) {
         if (!unvisited.contains(neigh)) continue;
 
-        final alt = distances[current]! +
+        final alt =
+            distances[current]! +
             const Distance().as(
               LengthUnit.Meter,
               campusGraph[current]!.position,
@@ -796,11 +795,7 @@ class _MapViewState extends State<MapView> {
     String? closest;
 
     for (var entry in nodeCoordinates.entries) {
-      double d = const Distance().as(
-        LengthUnit.Meter,
-        pos,
-        entry.value,
-      );
+      double d = const Distance().as(LengthUnit.Meter, pos, entry.value);
       if (d < minDist) {
         minDist = d;
         closest = entry.key;
@@ -863,7 +858,10 @@ class _MapViewState extends State<MapView> {
                   id,
                   textAlign: TextAlign.center,
                   maxLines: 2,
-                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ],
@@ -909,7 +907,8 @@ class _MapViewState extends State<MapView> {
           ),
           children: [
             TileLayer(
-              urlTemplate: 'https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png',
+              urlTemplate:
+                  'https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png',
               subdomains: const ['a', 'b', 'c'],
               userAgentPackageName: 'com.tuempresa.mapposting',
             ),
@@ -936,25 +935,45 @@ class _MapViewState extends State<MapView> {
             if (_routePoints.isNotEmpty || _alternativeRoutePoints.isNotEmpty)
               PolylineLayer(
                 polylines: [
-                  // Ruta principal (más corta)
+                  // 1. Dibujamos PRIMERO las rutas más largas (quedan debajo)
+                  ...List.generate(_alternativeRoutePoints.length, (i) {
+                    // Orden inverso: las más largas (mayor índice) primero
+                    final indexFromEnd = _alternativeRoutePoints.length - 1 - i;
+                    final points = _alternativeRoutePoints[indexFromEnd];
+                    final distance =
+                        _routeDistancesMeters[indexFromEnd +
+                            1]; // +1 porque principal es 0
+
+                    // Color y grosor según longitud relativa
+                    final isLongest =
+                        indexFromEnd == _alternativeRoutePoints.length - 1;
+                    final color = isLongest
+                        ? const Color(
+                            0xFF98FB98,
+                          ) // Verde lima claro (lime green)
+                        : Colors.green.withOpacity(
+                            0.7 - (i * 0.15),
+                          ); // Verdes intermedios
+
+                    return Polyline(
+                      points: points,
+                      strokeWidth: isLongest
+                          ? 3.5
+                          : 4.5 - (i * 0.6), // más delgada la más larga
+                      color: color,
+                    );
+                  }),
+
+                  // 2. Al final dibujamos la ruta PRINCIPAL (más corta) → queda encima de todas
                   if (_routePoints.isNotEmpty)
                     Polyline(
                       points: _routePoints,
-                      strokeWidth: 6,
-                      color: Colors.green.shade800,
+                      strokeWidth: 7.0, // más gruesa
+                      color: Colors.green.shade800, // verde intenso
                       borderColor: Colors.green.shade900,
-                      borderStrokeWidth: 1.5,
+                      borderStrokeWidth:
+                          2.0, // borde oscuro para mayor contraste
                     ),
-
-                  // Alternativas (más apagadas y delgadas)
-                  ...List.generate(_alternativeRoutePoints.length, (i) {
-                    final opacity = 0.85 - (i * 0.25).clamp(0.0, 0.6);
-                    return Polyline(
-                      points: _alternativeRoutePoints[i],
-                      strokeWidth: 5.0 - i * 0.7,
-                      color: const Color.fromARGB(255, 184, 248, 253).withOpacity(opacity),
-                    );
-                  }),
                 ],
               ),
           ],
