@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_front/features/professors/views/building.professors.view.dart';
 import 'package:get/get.dart';
 import 'package:flutter_front/utils/global.colors.dart';
 import 'package:flutter_front/features/professors/views/search.professor.view.dart';
+import 'package:flutter_front/features/professors/views/search.building.view.dart';
 import 'package:flutter_front/features/auth/controllers/auth_controller.dart';
 import 'package:flutter_front/features/auth/views/login.view.dart';
-import 'package:flutter_front/features/events/views/qr_scanner.view.dart'; 
+import 'package:flutter_front/features/events/views/qr_scanner.view.dart';
 
 class AppDrawer extends StatelessWidget {
   const AppDrawer({Key? key}) : super(key: key);
@@ -50,7 +52,7 @@ class AppDrawer extends StatelessWidget {
               ),
             ),
           ),
-          
+
           ListTile(
             leading: const Icon(Icons.search),
             title: const Text('Buscar profesores'),
@@ -59,7 +61,22 @@ class AppDrawer extends StatelessWidget {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => const SearchProfessorView(),
+                  builder: (context) => const SearchAllProfessorsView(),
+                ),
+              );
+            },
+          ),
+
+          ListTile(
+            leading: Icon(Icons.business, color: GlobalColors.mainColor),
+            title: const Text('Buscar edificios'),
+            subtitle: const Text('Ver edificios del campus'),
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const SearchBuildingView(),
                 ),
               );
             },
@@ -74,9 +91,7 @@ class AppDrawer extends StatelessWidget {
               Navigator.pop(context);
               Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (context) => const QRScannerView(),
-                ),
+                MaterialPageRoute(builder: (context) => const QRScannerView()),
               );
             },
           ),

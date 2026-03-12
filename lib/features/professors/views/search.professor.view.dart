@@ -1,78 +1,68 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:dio/dio.dart';
-
 import 'package:flutter_front/utils/global.colors.dart';
-import 'package:flutter_front/features/professors/views/building.professors.view.dart';
-import 'package:flutter_front/features/auth/controllers/auth_controller.dart';
+import 'package:flutter_front/features/professors/views/professor.detail.view.dart';
 
-class SearchProfessorView extends StatefulWidget {
-  const SearchProfessorView({Key? key}) : super(key: key);
+class SearchAllProfessorsView extends StatefulWidget {
+  const SearchAllProfessorsView({super.key});
 
   @override
-  State<SearchProfessorView> createState() => _SearchProfessorViewState();
+  State<SearchAllProfessorsView> createState() => _SearchAllProfessorsViewState();
 }
 
-class _SearchProfessorViewState extends State<SearchProfessorView> {
-  final AuthController _authController = Get.find();
+class _SearchAllProfessorsViewState extends State<SearchAllProfessorsView> {
   final TextEditingController _searchController = TextEditingController();
-
+  List<dynamic> _professors = [];
+  List<dynamic> _filteredProfessors = [];
+  bool _isLoading = true;
   final Dio dio = Dio();
 
-  List<Map<String, dynamic>> _buildings = [];
-  List<Map<String, dynamic>> _filteredBuildings = [];
   @override
   void initState() {
     super.initState();
-    _loadBuildings();
-    _searchController.addListener(_filterBuildings);
+    _fetchAllProfessors();
+    _searchController.addListener(_filterProfessors);
   }
 
-  Future<void> _loadBuildings() async {
+  Future<void> _fetchAllProfessors() async {
+    setState(() => _isLoading = true);
     try {
-      final buildingsResponse = await dio.get(
-        "http://localhost:8000/edificios",
+      // Endpoint para TODOS los profesores (sin filtro por edificio)
+      final response = await dio.get(
+        "http://localhost:8000/profesoresf",  // ← Cambia por tu URL real
       );
 
-      final professorsResponse = await dio.get(
-        "http://localhost:8000/profesoresf",
-      );
-
-      final buildingsData = buildingsResponse.data;
-      final professorsData = professorsResponse.data;
-
-      List<Map<String, dynamic>> buildings = [];
-
-      for (var building in buildingsData) {
-        int count = professorsData
-            .where((p) => p["id_building"] == building["id_building"])
-            .length;
-
-        buildings.add({
-          "id": building["id_building"],
-          "nombre": building["name_building"].toString(),
-          "profesores": count.toString(),
+      if (response.statusCode == 200) {
+        setState(() {
+          _professors = List<Map<String, dynamic>>.from(response.data ?? []);
+          _filteredProfessors = _professors;
+          _isLoading = false;
         });
+      } else {
+        _showError("Error en la respuesta del servidor (${response.statusCode})");
       }
-
-      setState(() {
-        _buildings = buildings;
-        _filteredBuildings = buildings;
-      });
     } catch (e) {
-      print("ERROR CARGANDO EDIFICIOS: $e");
+      _showError("No se pudieron cargar los profesores");
+      print("Error cargando todos los profesores: $e");
     }
   }
 
-  void _filterBuildings() {
-    final query = _searchController.text.toLowerCase();
+  void _showError(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), backgroundColor: Colors.red),
+    );
+  }
 
+  void _filterProfessors() {
+    final query = _searchController.text.toLowerCase().trim();
     setState(() {
-      _filteredBuildings = _buildings
-          .where(
-            (building) => building["nombre"]!.toLowerCase().contains(query),
-          )
-          .toList();
+      _filteredProfessors = _professors.where((prof) {
+        final nombre = prof["nombre_profe"]?.toString().toLowerCase() ?? '';
+        final planta = prof["planta_profe"]?.toString().toLowerCase() ?? '';
+        // Puedes agregar más campos si quieres filtrar por división o edificio
+        return nombre.contains(query) || planta.contains(query);
+      }).toList();
     });
   }
 
@@ -88,55 +78,141 @@ class _SearchProfessorViewState extends State<SearchProfessorView> {
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 1,
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back, color: GlobalColors.textColor),
+          onPressed: () => Navigator.pop(context),
+        ),
         title: Text(
-          "Buscar Profesor",
+          'Buscar Profesores',
           style: TextStyle(
             color: GlobalColors.textColor,
             fontWeight: FontWeight.bold,
           ),
         ),
       ),
-
       body: Column(
         children: [
+          // Barra de búsqueda
           Padding(
             padding: const EdgeInsets.all(16),
             child: TextField(
               controller: _searchController,
               decoration: InputDecoration(
-                hintText: "Buscar edificio...",
-                prefixIcon: Icon(Icons.search),
+                hintText: 'Buscar por nombre o planta...',
+                prefixIcon: Icon(Icons.search, color: GlobalColors.mainColor),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(12),
                 ),
+                filled: true,
+                fillColor: Colors.grey[100],
               ),
             ),
           ),
 
-          Expanded(
-            child: ListView.builder(
-              itemCount: _filteredBuildings.length,
-              itemBuilder: (context, index) {
-                final building = _filteredBuildings[index];
-
-                return ListTile(
-                  leading: Icon(Icons.business),
-                  title: Text(building["nombre"]!),
-                  subtitle: Text("${building["profesores"]} profesores"),
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => BuildingProfessorsView(
-                          buildingName: building["nombre"],
-                          buildingId: building["id"],
-                        ),
-                      ),
-                    );
-                  },
-                );
-              },
+          // Título y contador
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                const Text(
+                  'Profesores',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                ),
+                const Spacer(),
+                Text(
+                  '${_filteredProfessors.length} profesores encontrados',
+                  style: TextStyle(fontSize: 14, color: Colors.grey[700]),
+                ),
+              ],
             ),
+          ),
+          const SizedBox(height: 8),
+
+          // Lista
+          Expanded(
+            child: _isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : _filteredProfessors.isEmpty
+                    ? const Center(
+                        child: Text(
+                          'No se encontraron profesores',
+                          style: TextStyle(fontSize: 16, color: Colors.grey),
+                        ),
+                      )
+                    : ListView.builder(
+                        itemCount: _filteredProfessors.length,
+                        itemBuilder: (context, index) {
+                          final professor = _filteredProfessors[index];
+
+                          return Card(
+                            margin: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 6,
+                            ),
+                            elevation: 1,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: ListTile(
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 12,
+                              ),
+                              leading: CircleAvatar(
+                                radius: 28,
+                                backgroundColor:
+                                    GlobalColors.mainColor.withOpacity(0.15),
+                                child: Icon(
+                                  Icons.person,
+                                  color: GlobalColors.mainColor,
+                                  size: 32,
+                                ),
+                              ),
+                              title: Text(
+                                professor["nombre_profe"] ?? 'Sin nombre',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16,
+                                ),
+                              ),
+                              subtitle: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    "Planta: ${professor["planta_profe"] ?? 'No especificada'}",
+                                    style: TextStyle(color: Colors.grey[700]),
+                                  ),
+                                  if (professor["name_div"] != null)
+                                    Text(
+                                      "División: ${professor["name_div"]}",
+                                      style: TextStyle(color: Colors.grey[600]),
+                                    ),
+                                ],
+                              ),
+                              trailing: const Icon(
+                                Icons.arrow_forward_ios,
+                                size: 16,
+                              ),
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => ProfessorDetailView(
+                                      professorName:
+                                          professor["nombre_profe"] ?? 'Sin nombre',
+                                      subject: "Materia no especificada", // ← puedes traerla si agregas al endpoint
+                                      office:
+                                          professor["planta_profe"]?.toString() ?? 'N/A',
+                                      building:
+                                          professor["name_building"] ?? 'No asignado',
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          );
+                        },
+                      ),
           ),
         ],
       ),
